@@ -51,6 +51,9 @@ public class TestCombate : MonoBehaviour
         TestLunaCantidadInvalida();
         TestPactoDanioExtra();
         TestPactoReduceAlientoMaximo();
+        TestSolSinBono();
+        TestSolAumentaPoderBoss();
+        TestSolBonoCambiaResultado();
 
         MostrarResultado();
     }
@@ -767,6 +770,83 @@ public class TestCombate : MonoBehaviour
             HabilidadesJugador.AlientoMaximoTrasPacto(4) == 1 &&
             HabilidadesJugador.AlientoMaximoTrasPacto(2) == 1,
             "Pacto: el Aliento máximo baja 4 y nunca por debajo de 1"
+        );
+    }
+
+    // ---------- El Sol: Luz Reveladora ----------
+
+    private void TestSolSinBono()
+    {
+        Carta jugador = new Carta(Palo.Llama, 10);
+        Carta boss = new Carta(Palo.Llama, 5);
+
+        ResultadoPosicion resultado =
+            ResolutorPosicion.Resolver(
+                jugador,
+                boss,
+                2,
+                ReglaBoss.LuzReveladora
+            );
+
+        Comprobar(
+            resultado.Ganador == GanadorPosicion.Jugador &&
+            resultado.PoderJugador == 10 &&
+            resultado.PoderBoss == 5,
+            "El Sol: sin bono, los valores y el resultado son normales"
+        );
+    }
+
+    private void TestSolAumentaPoderBoss()
+    {
+        Carta jugador = new Carta(Palo.Llama, 10);
+        Carta boss = new Carta(Palo.Llama, 5);
+
+        ResultadoPosicion resultado =
+            ResolutorPosicion.Resolver(
+                jugador,
+                boss,
+                2,
+                ReglaBoss.LuzReveladora,
+                false,
+                2
+            );
+
+        Comprobar(
+            resultado.PoderBoss == 7 &&
+            resultado.PoderJugador == 10 &&
+            resultado.Ganador == GanadorPosicion.Jugador,
+            "El Sol: el bono aumenta exactamente 2 el Poder del boss"
+        );
+    }
+
+    private void TestSolBonoCambiaResultado()
+    {
+        Carta jugador = new Carta(Palo.Llama, 10);
+        Carta boss = new Carta(Palo.Llama, 8);
+
+        ResultadoPosicion sinBono =
+            ResolutorPosicion.Resolver(
+                jugador,
+                boss,
+                2,
+                ReglaBoss.LuzReveladora
+            );
+
+        ResultadoPosicion conBono =
+            ResolutorPosicion.Resolver(
+                jugador,
+                boss,
+                2,
+                ReglaBoss.LuzReveladora,
+                false,
+                2
+            );
+
+        Comprobar(
+            sinBono.Ganador == GanadorPosicion.Jugador &&
+            conBono.Ganador == GanadorPosicion.Empate &&
+            conBono.PoderBoss == 10,
+            "El Sol: el bono puede convertir una victoria del jugador en empate"
         );
     }
 

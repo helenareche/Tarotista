@@ -82,6 +82,7 @@ public class CombateManager : MonoBehaviour
     private bool aceptarVictoria;
 
     private ReglaBoss reglaBoss = ReglaBoss.Ninguna;
+    
 
     private Vector3 escalaOriginalJugador;
     private Vector3 escalaOriginalBoss;
@@ -253,11 +254,19 @@ public class CombateManager : MonoBehaviour
         // Calculamos los resultados de las tres posiciones.
         for (int i = 0; i < 3; i++)
         {
+            int bonoPoderBoss = 0;
+
+            if (reglaBoss == ReglaBoss.LuzReveladora)
+            {
+                bonoPoderBoss = 2;
+            }
+
             resultados[i] = posiciones[i].Resolver(
-                jugador[i],
-                boss[i],
-                reglaBoss,
-                cicloInvertido
+            jugador[i],
+            boss[i],
+            reglaBoss,
+            cicloInvertido,
+            bonoPoderBoss
             );
 
             if (resultados[i].Ganador == GanadorPosicion.Jugador)

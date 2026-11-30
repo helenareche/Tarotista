@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: ElSol
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   nombre: El Sol
-  descripcionRegla: "Pendiente de configurar la mec\xE1nica de El Sol"
+  descripcionRegla: Revela todas sus cartas, pero a cambio sus cartas tienen +2 de poder
   voluntad: 12
   esFinal: 0
-  regla: 0
+  regla: 7
   habilidadOtorgada: "Iluminaci\xF3n"
   imagen: {fileID: 0}

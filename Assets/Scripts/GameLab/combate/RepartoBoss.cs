@@ -99,6 +99,21 @@ public class RepartoBoss : MonoBehaviour
         BossData bossActual = GameManager.Instance != null
             ? GameManager.Instance.bossActual
             : null;
+        
+        // La regla de El Sol revela las tres cartas al comenzar la ronda.
+        if (bossActual != null &&
+            bossActual.regla == ReglaBoss.LuzReveladora)
+        {
+            RevelarTodas();
+
+            MostrarMensaje(
+                bossActual.nombre +
+                " revela sus tres cartas.\n" +
+                "¡Observa las cartas antes de jugar!"
+            );
+
+            return;
+        }
 
         // La regla de La Luna oculta todas las pistas.
         if (bossActual != null &&

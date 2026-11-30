@@ -48,14 +48,16 @@ public class PosicionCombate
         Carta cartaJugador,
         Carta cartaBoss,
         ReglaBoss regla = ReglaBoss.Ninguna,
-        bool cicloInvertido = false)
+        bool cicloInvertido = false,
+        int bonoPoderBoss = 0)
     {
         return ResolutorPosicion.Resolver(
             cartaJugador,
             cartaBoss,
             Danio,
             regla,
-            cicloInvertido
+            cicloInvertido,
+            bonoPoderBoss
         );
     }
 }

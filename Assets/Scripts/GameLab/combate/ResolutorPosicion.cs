@@ -5,7 +5,8 @@ public static class ResolutorPosicion
         Carta cartaBoss,
         int danioPosicion,
         ReglaBoss regla = ReglaBoss.Ninguna,
-        bool cicloInvertido = false)
+        bool cicloInvertido = false,
+        int bonoPoderBoss = 0)
     {
         if (cartaJugador == null)
         {
@@ -33,7 +34,7 @@ public static class ResolutorPosicion
             cartaJugador.PoderContra(cartaBoss, cicloInvertido);
 
         int poderBoss =
-            cartaBoss.PoderContra(cartaJugador, cicloInvertido);
+            cartaBoss.PoderContra(cartaJugador, cicloInvertido) + bonoPoderBoss;
 
         bool ganaJugador;
         bool ganaBoss;
