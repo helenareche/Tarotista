@@ -11,6 +11,7 @@ public class CartaVisual : MonoBehaviour
     [SerializeField] private bool mostrarTextoSobreImagen = false;
 
     public Carta Carta { get; private set; }
+    public Carta CartaOriginal { get; private set; }
     public bool BocaArriba { get; private set; }
 
     private void Awake()
@@ -26,7 +27,20 @@ public class CartaVisual : MonoBehaviour
     public void Configurar(Carta carta, bool bocaArriba)
     {
         Carta = carta;
+        CartaOriginal = carta;
         BocaArriba = bocaArriba;
+        Actualizar();
+    }
+
+    public void CambiarCartaTemporal(Carta nuevaCarta)
+    {
+        Carta = nuevaCarta;
+        Actualizar();
+    }
+
+    public void RestaurarCartaOriginal()
+    {
+        Carta = CartaOriginal;
         Actualizar();
     }
 

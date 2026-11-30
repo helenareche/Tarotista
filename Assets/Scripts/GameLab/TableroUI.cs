@@ -16,6 +16,11 @@ public class TableroUI : MonoBehaviour
         get { return descarteUsado; }
     }
 
+    public CartaVisual CartaSeleccionada
+    {
+        get { return seleccionada; }
+    }
+
     public Transform Mano
     {
         get { return mazo != null ? mazo.mano : null; }
@@ -121,6 +126,17 @@ public class TableroUI : MonoBehaviour
         }
 
         return true;
+    }
+
+    public bool HayCartasColocadas()
+    {
+        foreach (SlotPosicion slot in slots)
+        {
+            if (slot.Ocupado)
+                return true;
+        }
+
+        return false;
     }
 
     public Carta[] ObtenerJugadas()

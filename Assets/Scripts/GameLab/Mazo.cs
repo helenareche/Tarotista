@@ -116,7 +116,7 @@ public class Mazo : MonoBehaviour
         if (visual == null)
             return;
 
-        Carta carta = visual.Carta;
+        Carta carta = visual.CartaOriginal;
         HashSet<Carta> destruidas = CartasDestruidas;
 
         if (carta != null &&
@@ -139,7 +139,7 @@ public class Mazo : MonoBehaviour
         if (visual == null)
             return;
 
-        Carta carta = visual.Carta;
+        Carta carta = visual.CartaOriginal;
 
         if (carta != null)
         {

@@ -19,6 +19,14 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private TMP_Text textoVidas;
     [SerializeField] private TMP_Text textoListaHabilidades;
 
+    [Header("Habilidad Comodín")]
+    [SerializeField] private Button botonComodin;
+    [SerializeField] private GameObject panelComodin;
+    [SerializeField] private Button botonLlama;
+    [SerializeField] private Button botonVelo;
+    [SerializeField] private Button botonRaiz;
+    [SerializeField] private Button botonAbismo;
+
     [Header("Informacion del Boss")]
     [SerializeField] private TMP_Text textoNombreBoss;
     [SerializeField] private TMP_Text textoDescripcionBoss;
@@ -51,9 +59,9 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private Button botonAceptarVictoria;
 
     [Header("Tiempos generales")]
-    [SerializeField] private float pausaRevelado = 1f;
+    [SerializeField] private float pausaRevelado = 0.4f;
     [SerializeField] private float pausaEntrePosiciones = 0.2f;
-    [SerializeField] private float pausaFinRonda = 2f;
+    [SerializeField] private float pausaFinRonda = 0.5f;
     [SerializeField] private float pausaFinCombate = 2.5f;
 
     [Header("Escenas")]
@@ -79,6 +87,8 @@ public class CombateManager : MonoBehaviour
     private bool derrumbeActivado;
     private bool resolviendo;
     private bool combateTerminado;
+    private bool comodinUsado;
+    private CartaVisual cartaModificadaComodin;
     private bool esFinal;
     private bool aceptarVictoria;
 
@@ -162,6 +172,33 @@ public class CombateManager : MonoBehaviour
         botonJugar.onClick.AddListener(AlPulsarJugar);
         botonJugar.interactable = false;
 
+        // Configuración de Comodín.
+        bool tieneComodin = HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.Comodin
+        );
+
+        if (botonComodin != null)
+        {
+            botonComodin.gameObject.SetActive(tieneComodin);
+            botonComodin.onClick.AddListener(AbrirPanelComodin);
+        }
+
+        if (panelComodin != null)
+            panelComodin.SetActive(false);
+
+        if (botonLlama != null)
+            botonLlama.onClick.AddListener(() => CambiarPaloComodin(Palo.Llama));
+
+        if (botonVelo != null)
+            botonVelo.onClick.AddListener(() => CambiarPaloComodin(Palo.Velo));
+
+        if (botonRaiz != null)
+            botonRaiz.onClick.AddListener(() => CambiarPaloComodin(Palo.Raiz));
+
+        if (botonAbismo != null)
+            botonAbismo.onClick.AddListener(() => CambiarPaloComodin(Palo.Abismo));
+
         if (botonAceptarVictoria != null)
             botonAceptarVictoria.onClick.AddListener(AceptarVictoria);
 
@@ -193,7 +230,22 @@ public class CombateManager : MonoBehaviour
     private void Update()
     {
         if (!resolviendo && !combateTerminado)
-            botonJugar.interactable = tablero.TodasColocadas();
+        {
+            bool panelAbierto = panelComodin != null &&
+                            panelComodin.activeSelf;
+
+            botonJugar.interactable =
+                tablero.TodasColocadas() && !panelAbierto;
+
+            if (botonComodin != null && botonComodin.gameObject.activeSelf)
+            {
+                botonComodin.interactable =
+                    !comodinUsado &&
+                    !panelAbierto &&
+                    !tablero.HayCartasColocadas() &&
+                    tablero.CartaSeleccionada != null;
+            }
+        }
     }
 
     public void AlPulsarJugar()
@@ -202,6 +254,63 @@ public class CombateManager : MonoBehaviour
             return;
 
         StartCoroutine(ResolverRonda());
+    }
+
+    private void AbrirPanelComodin()
+    {
+        if (comodinUsado || resolviendo || combateTerminado)
+            return;
+
+        if (tablero.CartaSeleccionada == null)
+            return;
+
+        if (tablero.HayCartasColocadas())
+        {
+            Debug.Log("Debes usar Comodín antes de colocar cartas.");
+            return;
+        }
+
+        if (panelComodin != null)
+            panelComodin.SetActive(true);
+    }
+
+    private void CambiarPaloComodin(Palo nuevoPalo)
+    {
+        if (comodinUsado || resolviendo || combateTerminado)
+            return;
+
+        CartaVisual seleccionada = tablero.CartaSeleccionada;
+
+        if (seleccionada == null)
+            return;
+
+        Carta cartaOriginal = seleccionada.Carta;
+
+        Carta cartaModificada = new Carta(
+            nuevoPalo,
+            cartaOriginal.Valor
+        );
+
+        seleccionada.CambiarCartaTemporal(cartaModificada);
+
+        cartaModificadaComodin = seleccionada;
+        comodinUsado = true;
+
+        tablero.Deseleccionar();
+
+        if (panelComodin != null)
+            panelComodin.SetActive(false);
+
+        Debug.Log("Comodín utilizado. Nuevo palo: " + nuevoPalo);
+    }
+
+    private void RestaurarComodin()
+    {
+        if (cartaModificadaComodin != null)
+        {
+            cartaModificadaComodin.RestaurarCartaOriginal();
+            cartaModificadaComodin = null;
+        }
     }
 
     private IEnumerator ResolverRonda()
@@ -381,7 +490,7 @@ public class CombateManager : MonoBehaviour
             textoPoderBoss.text = "";
 
         yield return new WaitForSeconds(pausaFinRonda);
-
+        RestaurarComodin();
         tablero.LimpiarSlots();
         repartoBoss.PrepararRonda();
 
