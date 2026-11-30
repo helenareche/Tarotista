@@ -7,6 +7,7 @@ public static class HabilidadesJugador
     public const string OjoLunar = "Ojo Lunar";
     public const string Derrumbe = "Derrumbe";
     public const string Pacto = "Pacto";
+    public const string Comodin = "Comodín";
 
     public const int ManoNormal = 5;
     public const int ManoConOjoLunar = 4;

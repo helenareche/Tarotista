@@ -17,6 +17,7 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private Button botonJugar;
     [SerializeField] private TMP_Text textoResultado;
     [SerializeField] private TMP_Text textoVidas;
+    [SerializeField] private TMP_Text textoListaHabilidades;
 
     [Header("Informacion del Boss")]
     [SerializeField] private TMP_Text textoNombreBoss;
@@ -32,14 +33,14 @@ public class CombateManager : MonoBehaviour
     [Header("Animacion de cartas y marcadores")]
     [SerializeField] private float elevacionCartas = 25f;
     [SerializeField] private float expansionMarcadores = 1.12f;
-    [SerializeField] private float duracionMovimiento = 0.4f;
+    [SerializeField] private float duracionMovimiento = 0.2f;
 
     [Header("Tiempos de enfrentamiento")]
-    [SerializeField] private float pausaCartaJugador = 1f;
-    [SerializeField] private float pausaCartaBoss = 1f;
-    [SerializeField] private float pausaEvaluacion = 1f;
-    [SerializeField] private float pausaMostrarResultado = 1.2f;
-    [SerializeField] private float pausaMostrarDanio = 1.2f;
+    [SerializeField] private float pausaCartaJugador = 0.3f;
+    [SerializeField] private float pausaCartaBoss = 0.3f;
+    [SerializeField] private float pausaEvaluacion = 0.4f;
+    [SerializeField] private float pausaMostrarResultado = 0.3f;
+    [SerializeField] private float pausaMostrarDanio = 0.4f;
 
     [Header("UI de victoria")]
     [SerializeField] private GameObject panelVictoria;
@@ -51,7 +52,7 @@ public class CombateManager : MonoBehaviour
 
     [Header("Tiempos generales")]
     [SerializeField] private float pausaRevelado = 1f;
-    [SerializeField] private float pausaEntrePosiciones = 0.5f;
+    [SerializeField] private float pausaEntrePosiciones = 0.2f;
     [SerializeField] private float pausaFinRonda = 2f;
     [SerializeField] private float pausaFinCombate = 2.5f;
 
@@ -171,6 +172,7 @@ public class CombateManager : MonoBehaviour
             textoResultado.text = "";
 
         ActualizarVidas();
+        ActualizarHabilidades();
     }
 
     private void OnDestroy()
@@ -856,5 +858,26 @@ public class CombateManager : MonoBehaviour
         yield return new WaitForSeconds(pausaFinCombate);
 
         SceneManager.LoadScene(escenaResultado);
+    }
+
+    private void ActualizarHabilidades()
+    {
+        if (textoListaHabilidades == null)
+            return;
+
+            GameManager gm = GameManager.Instance;
+
+        if (gm.habilidades.Count == 0)
+        {
+            textoListaHabilidades.text = "Todavía no tienes habilidades.";
+            return;
+        }
+
+        textoListaHabilidades.text = "";
+
+        foreach (string habilidad in gm.habilidades)
+        {
+            textoListaHabilidades.text += "• " + habilidad + "\n";
+        }
     }
 }
