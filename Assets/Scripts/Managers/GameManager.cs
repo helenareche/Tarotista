@@ -25,7 +25,7 @@ public class GameManager : MonoBehaviour
     public bool[] pruebaSaltada = new bool[3];
     public BossData bossFinal;
     public BossData bossActual;
-    public int indiceActual = -1; // 0-2 = prueba, 3 = final
+    public int indiceActual = -1;
     public bool victoriaFinal;
 
     private void Awake()
@@ -54,7 +54,6 @@ public class GameManager : MonoBehaviour
         bossActual = null;
         victoriaFinal = false;
 
-        // Reiniciar las cartas destruidas de la partida anterior.
         cartasDestruidasJugador.Clear();
         cartasDestruidasBoss.Clear();
 
@@ -76,7 +75,9 @@ public class GameManager : MonoBehaviour
         else
         {
             bossFinal = null;
-            Debug.LogError("GameManager: no hay bosses finales asignados.");
+            Debug.LogError(
+                "GameManager: no hay bosses finales asignados."
+            );
         }
     }
 
@@ -85,7 +86,11 @@ public class GameManager : MonoBehaviour
         if (i < 0 || i >= pruebaResuelta.Length)
             return;
 
+        if (pruebaResuelta[i])
+            return;
+
         aliento = Mathf.Min(aliento + 3, alientoMaximo);
+
         pruebaResuelta[i] = true;
         pruebaSaltada[i] = true;
     }
@@ -93,6 +98,9 @@ public class GameManager : MonoBehaviour
     public void GanarPrueba(int i)
     {
         if (i < 0 || i >= pruebas.Length || pruebas[i] == null)
+            return;
+
+        if (pruebaResuelta[i])
             return;
 
         aliento = Mathf.Min(
@@ -103,11 +111,34 @@ public class GameManager : MonoBehaviour
         pruebaResuelta[i] = true;
         pruebaSaltada[i] = false;
 
-        // Conceder la habilidad configurada en el BossData.
         ConcederHabilidad(pruebas[i].habilidadOtorgada);
     }
 
-    // Añade una habilidad y aplica su coste inmediato si lo tiene.
+    // Registra la victoria del boss al que nos hemos enfrentado.
+    public void RegistrarVictoriaBoss()
+    {
+        if (indiceActual == 3)
+        {
+            victoriaFinal = true;
+
+            Debug.Log("¡Has vencido al boss final!");
+        }
+        else if (indiceActual >= 0 && indiceActual < 3)
+        {
+            GanarPrueba(indiceActual);
+
+            Debug.Log(
+                "Has vencido la prueba " + (indiceActual + 1)
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "No se puede registrar la victoria: índice de boss incorrecto."
+            );
+        }
+    }
+
     public void ConcederHabilidad(string habilidad)
     {
         if (string.IsNullOrEmpty(habilidad) ||
@@ -116,10 +147,11 @@ public class GameManager : MonoBehaviour
 
         habilidades.Add(habilidad);
 
-        // Pacto (El Diablo): el Aliento máximo baja 4 para el resto de la partida.
         if (habilidad == HabilidadesJugador.Pacto)
         {
-            alientoMaximo = HabilidadesJugador.AlientoMaximoTrasPacto(alientoMaximo);
+            alientoMaximo =
+                HabilidadesJugador.AlientoMaximoTrasPacto(alientoMaximo);
+
             aliento = Mathf.Min(aliento, alientoMaximo);
         }
     }

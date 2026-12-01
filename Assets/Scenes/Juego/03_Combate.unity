@@ -5132,19 +5132,19 @@ MonoBehaviour:
   elevacionCartas: 25
   expansionMarcadores: 1.12
   duracionMovimiento: 0.2
-  pausaCartaJugador: 0.3
-  pausaCartaBoss: 0.3
-  pausaEvaluacion: 0.4
-  pausaMostrarResultado: 0.3
-  pausaMostrarDanio: 0.4
+  pausaCartaJugador: 0.2
+  pausaCartaBoss: 0.2
+  pausaEvaluacion: 0.2
+  pausaMostrarResultado: 0.2
+  pausaMostrarDanio: 0.2
   panelVictoria: {fileID: 1132113799}
   textoTituloVictoria: {fileID: 0}
   textoVidaVictoria: {fileID: 911316233}
   textoHabilidadVictoria: {fileID: 1231266107}
   textoDescripcionVictoria: {fileID: 0}
   botonAceptarVictoria: {fileID: 640793041}
-  pausaRevelado: 0.4
-  pausaEntrePosiciones: 0.2
+  pausaRevelado: 0.3
+  pausaEntrePosiciones: 0.1
   pausaFinRonda: 0.5
   pausaFinCombate: 0.5
   escenaTablero: 02_Tablero
