@@ -44,11 +44,11 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private float duracionMovimiento = 0.2f;
 
     [Header("Tiempos de enfrentamiento")]
-    [SerializeField] private float pausaCartaJugador = 0.3f;
-    [SerializeField] private float pausaCartaBoss = 0.3f;
-    [SerializeField] private float pausaEvaluacion = 0.4f;
-    [SerializeField] private float pausaMostrarResultado = 0.3f;
-    [SerializeField] private float pausaMostrarDanio = 0.4f;
+    [SerializeField] private float pausaCartaJugador = 0.2f;
+    [SerializeField] private float pausaCartaBoss = 0.2f;
+    [SerializeField] private float pausaEvaluacion = 0.2f;
+    [SerializeField] private float pausaMostrarResultado = 0.2f;
+    [SerializeField] private float pausaMostrarDanio = 0.2f;
 
     [Header("UI de victoria")]
     [SerializeField] private GameObject panelVictoria;
@@ -59,8 +59,8 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private Button botonAceptarVictoria;
 
     [Header("Tiempos generales")]
-    [SerializeField] private float pausaRevelado = 0.4f;
-    [SerializeField] private float pausaEntrePosiciones = 0.2f;
+    [SerializeField] private float pausaRevelado = 0.3f;
+    [SerializeField] private float pausaEntrePosiciones = 0.1f;
     [SerializeField] private float pausaFinRonda = 0.5f;
     [SerializeField] private float pausaFinCombate = 2.5f;
 
