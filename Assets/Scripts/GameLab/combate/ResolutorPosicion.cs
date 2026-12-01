@@ -6,7 +6,8 @@ public static class ResolutorPosicion
         int danioPosicion,
         ReglaBoss regla = ReglaBoss.Ninguna,
         bool cicloInvertido = false,
-        int bonoPoderBoss = 0)
+        int bonoPoderBoss = 0,
+        bool invertirPorHabilidad = false)
     {
         if (cartaJugador == null)
         {
@@ -39,7 +40,7 @@ public static class ResolutorPosicion
         bool ganaJugador;
         bool ganaBoss;
 
-        if (regla == ReglaBoss.InvierteSigno)
+        if (regla == ReglaBoss.InvierteSigno || invertirPorHabilidad)
         {
             // El Ahorcado: el Poder se calcula igual (con Afinidad),
             // pero gana la carta con MENOS Poder.

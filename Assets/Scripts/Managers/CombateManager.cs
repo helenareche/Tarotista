@@ -21,6 +21,9 @@ public class CombateManager : MonoBehaviour
 
     [Header("Habilidad Comodín")]
     [SerializeField] private Button botonComodin;
+    [Header("Habilidad Perspectiva invertida")]
+    [SerializeField] private Button botonPerspectivaInvertida;
+
     [SerializeField] private GameObject panelComodin;
     [SerializeField] private Button botonLlama;
     [SerializeField] private Button botonVelo;
@@ -88,6 +91,9 @@ public class CombateManager : MonoBehaviour
     private bool resolviendo;
     private bool combateTerminado;
     private bool comodinUsado;
+    // Habilidad de El Ahorcado: Perspectiva invertida
+    private bool perspectivaInvertidaUsada;
+    private CartaVisual cartaPerspectivaInvertida;
     private CartaVisual cartaModificadaComodin;
     private bool esFinal;
     private bool aceptarVictoria;
@@ -172,6 +178,23 @@ public class CombateManager : MonoBehaviour
         botonJugar.onClick.AddListener(AlPulsarJugar);
         botonJugar.interactable = false;
 
+        bool tienePerspectivaInvertida = HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.PerspectivaInvertida
+        );
+
+        if (botonPerspectivaInvertida != null)
+        {
+            botonPerspectivaInvertida.gameObject.SetActive(
+                tienePerspectivaInvertida
+            );
+
+            botonPerspectivaInvertida.onClick.AddListener(
+                ActivarPerspectivaInvertida
+            );
+        }
+
+
         // Configuración de Comodín.
         bool tieneComodin = HabilidadesJugador.Tiene(
             HabilidadesJugador.Actuales(),
@@ -234,8 +257,14 @@ public class CombateManager : MonoBehaviour
             bool panelAbierto = panelComodin != null &&
                             panelComodin.activeSelf;
 
+            bool faltaEleccionEnamorados =
+                reglaBoss == ReglaBoss.EleccionEnamorados &&
+                !repartoBoss.EleccionEnamoradosRealizada;
+
             botonJugar.interactable =
-                tablero.TodasColocadas() && !panelAbierto;
+                 tablero.TodasColocadas() &&
+                 !panelAbierto &&
+                 !faltaEleccionEnamorados;
 
             if (botonComodin != null && botonComodin.gameObject.activeSelf)
             {
@@ -245,6 +274,20 @@ public class CombateManager : MonoBehaviour
                     !tablero.HayCartasColocadas() &&
                     tablero.CartaSeleccionada != null;
             }
+
+            if (botonPerspectivaInvertida != null &&
+    botonPerspectivaInvertida.gameObject.activeSelf)
+            {
+                CartaVisual seleccionada = tablero.CartaSeleccionada;
+
+                botonPerspectivaInvertida.interactable =
+                    !perspectivaInvertidaUsada &&
+                    !panelAbierto &&
+                    seleccionada != null &&
+                    seleccionada.transform.parent == tablero.Mano &&
+                    vidaJugador.Actual >
+                        HabilidadesJugador.CostePerspectivaInvertida;
+            }
         }
     }
 
@@ -253,8 +296,62 @@ public class CombateManager : MonoBehaviour
         if (resolviendo || combateTerminado || !tablero.TodasColocadas())
             return;
 
+        // Los Enamorados: hay que elegir una carta antes de jugar.
+        if (reglaBoss == ReglaBoss.EleccionEnamorados &&
+            !repartoBoss.EleccionEnamoradosRealizada)
+        {
+            return;
+        }
+
         StartCoroutine(ResolverRonda());
     }
+
+
+    // Activa Perspectiva invertida en una posición elegida.
+    // 0 = Pasado, 1 = Presente, 2 = Futuro.
+    private void ActivarPerspectivaInvertida()
+    {
+        GameManager gm = GameManager.Instance;
+
+        if (gm == null || resolviendo || combateTerminado)
+            return;
+
+        // Comprobar que tenemos la habilidad.
+        if (!HabilidadesJugador.Tiene(
+            gm.habilidades,
+            HabilidadesJugador.PerspectivaInvertida))
+            return;
+
+        // Solo una vez por ronda.
+        if (perspectivaInvertidaUsada)
+            return;
+
+        // Debemos seleccionar una carta de la mano.
+        if (tablero.CartaSeleccionada == null)
+            return;
+
+        // No permitir usarla sin Aliento suficiente.
+        if (vidaJugador.Actual <=
+            HabilidadesJugador.CostePerspectivaInvertida)
+            return;
+
+        // Guardar la carta elegida.
+        cartaPerspectivaInvertida = tablero.CartaSeleccionada;
+        perspectivaInvertidaUsada = true;
+
+        // Descontar 1 de Aliento.
+        vidaJugador.RecibirDanio(
+            HabilidadesJugador.CostePerspectivaInvertida
+        );
+
+        gm.aliento = vidaJugador.Actual;
+
+        Debug.Log(
+            "Perspectiva invertida activada. Coloca la carta seleccionada."
+        );
+    }
+
+
 
     private void AbrirPanelComodin()
     {
@@ -362,9 +459,23 @@ public class CombateManager : MonoBehaviour
 
         bool hayVictoriaJugador = false;
 
+        int posicionDescartadaEnamorados = -1;
+
+        if (reglaBoss == ReglaBoss.EleccionEnamorados)
+        {
+            posicionDescartadaEnamorados =
+                repartoBoss.CartaDescartadaEnamorados;
+        }
+
         // Calculamos los resultados de las tres posiciones.
         for (int i = 0; i < 3; i++)
         {
+            // Los Enamorados: no calcular la posición descartada.
+            if (i == posicionDescartadaEnamorados)
+            {
+                continue;
+            }
+
             int bonoPoderBoss = 0;
 
             if (reglaBoss == ReglaBoss.LuzReveladora)
@@ -372,12 +483,18 @@ public class CombateManager : MonoBehaviour
                 bonoPoderBoss = 2;
             }
 
+            bool invertirEstaPosicion =
+                perspectivaInvertidaUsada &&
+                cartaPerspectivaInvertida != null &&
+                tablero.ObtenerVisualCarta(i) == cartaPerspectivaInvertida;
+
             resultados[i] = posiciones[i].Resolver(
             jugador[i],
             boss[i],
             reglaBoss,
             cicloInvertido,
-            bonoPoderBoss
+            bonoPoderBoss,
+            invertirEstaPosicion
             );
 
             if (resultados[i].Ganador == GanadorPosicion.Jugador)
@@ -423,6 +540,24 @@ public class CombateManager : MonoBehaviour
         // Resolvemos cada posición de forma individual.
         for (int i = 0; i < 3; i++)
         {
+
+            // Los Enamorados: esta carta no participa en el combate.
+            if (i == posicionDescartadaEnamorados)
+            {
+                if (textoResultado != null)
+                {
+                    textoResultado.text +=
+                        posiciones[i].Tipo + ": carta del boss descartada.\n";
+                }
+
+                Debug.Log(
+                    "Los Enamorados: no se juega la posición " +
+                    posiciones[i].Tipo
+                );
+
+                continue;
+            }
+
             ResultadoPosicion r = resultados[i];
 
             MostrarResultado(
@@ -493,6 +628,8 @@ public class CombateManager : MonoBehaviour
         RestaurarComodin();
         tablero.LimpiarSlots();
         repartoBoss.PrepararRonda();
+        perspectivaInvertidaUsada = false;
+        cartaPerspectivaInvertida = null;
 
         if (textoResultado != null)
             textoResultado.text = "";

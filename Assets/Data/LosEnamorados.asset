@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14f5d9a0ea6724c4a9452bf6d85e3a34, type: 3}
+  m_Name: LosEnamorados
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  nombre: Los Enamorados
+  descripcionRegla: "Al comenzar cada ronda, revela dos cartas. El jugador elige cu\xE1l descartar."
+  voluntad: 30
+  esFinal: 1
+  regla: 8
+  habilidadOtorgada: 
+  imagen: {fileID: 0}

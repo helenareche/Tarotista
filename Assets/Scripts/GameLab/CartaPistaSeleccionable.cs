@@ -18,6 +18,16 @@ public class CartaPistaSeleccionable : MonoBehaviour, IPointerClickHandler
         if (repartoBoss == null)
             return;
 
+        BossData boss = GameManager.Instance != null
+            ? GameManager.Instance.bossActual
+            : null;
+
+        if (boss != null && boss.regla == ReglaBoss.EleccionEnamorados)
+        {
+            repartoBoss.SeleccionarCartaEnamorados(indice);
+            return;
+        }
+
         repartoBoss.SeleccionarSegundaPista(indice);
     }
 }

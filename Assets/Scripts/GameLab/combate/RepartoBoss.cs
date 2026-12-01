@@ -36,6 +36,24 @@ public class RepartoBoss : MonoBehaviour
     private int indicePrimeraPista = -1;
     private bool primeraPistaRevelada = false;
 
+    // Mecánica del boss Los Enamorados
+    private int primeraCartaEnamorados = -1;
+    private int segundaCartaEnamorados = -1;
+    private int cartaDescartadaEnamorados = -1;
+    private bool eleccionEnamoradosRealizada = false;
+
+
+    public bool EleccionEnamoradosRealizada
+    {
+        get { return eleccionEnamoradosRealizada; }
+    }
+
+    public int CartaDescartadaEnamorados
+    {
+        get { return cartaDescartadaEnamorados; }
+    }
+
+
     // Se conserva durante todas las rondas del mismo combate.
     private bool segundaPistaUsada = false;
 
@@ -99,7 +117,16 @@ public class RepartoBoss : MonoBehaviour
         BossData bossActual = GameManager.Instance != null
             ? GameManager.Instance.bossActual
             : null;
-        
+
+        // Regla especial de Los Enamorados.
+        if (bossActual != null &&
+            bossActual.regla == ReglaBoss.EleccionEnamorados)
+        {
+            RevelarCartasEnamorados();
+            return;
+        }
+
+
         // La regla de El Sol revela las tres cartas al comenzar la ronda.
         if (bossActual != null &&
             bossActual.regla == ReglaBoss.LuzReveladora)
@@ -130,6 +157,79 @@ public class RepartoBoss : MonoBehaviour
 
         pistaCoroutine = StartCoroutine(RevelarPistaConRetraso());
     }
+
+    private void RevelarCartasEnamorados()
+    {
+        if (visualesBoss.Count != 3)
+            return;
+
+        // Reiniciar la elección al comenzar cada ronda.
+        primeraCartaEnamorados = -1;
+        segundaCartaEnamorados = -1;
+        cartaDescartadaEnamorados = -1;
+        eleccionEnamoradosRealizada = false;
+
+        // Elegir dos posiciones aleatorias distintas.
+        primeraCartaEnamorados = UnityEngine.Random.Range(0, 3);
+
+        do
+        {
+            segundaCartaEnamorados = UnityEngine.Random.Range(0, 3);
+        }
+        while (segundaCartaEnamorados == primeraCartaEnamorados);
+
+        // Mostrar las dos cartas elegidas.
+        visualesBoss[primeraCartaEnamorados].MostrarCara();
+        visualesBoss[segundaCartaEnamorados].MostrarCara();
+
+        MostrarMensaje(
+            "Los Enamorados revelan dos cartas.\n" +
+            "Elige cuál de las dos quieres descartar."
+        );
+    }
+
+    public void SeleccionarCartaEnamorados(int indice)
+    {
+        BossData bossActual = GameManager.Instance != null
+            ? GameManager.Instance.bossActual
+            : null;
+
+        // Solo funciona contra Los Enamorados.
+        if (bossActual == null ||
+            bossActual.regla != ReglaBoss.EleccionEnamorados)
+            return;
+
+        // Solo se puede elegir una vez por ronda.
+        if (eleccionEnamoradosRealizada)
+            return;
+
+        // Solo se puede elegir una de las dos cartas reveladas.
+        if (indice != primeraCartaEnamorados &&
+            indice != segundaCartaEnamorados)
+            return;
+
+        cartaDescartadaEnamorados = indice;
+        eleccionEnamoradosRealizada = true;
+
+        // Oscurecer visualmente la carta descartada.
+        CartaVisual cartaDescartada = visualesBoss[indice];
+
+        if (cartaDescartada != null)
+        {
+            CanvasGroup grupo = cartaDescartada.GetComponent<CanvasGroup>();
+
+            if (grupo == null)
+                grupo = cartaDescartada.gameObject.AddComponent<CanvasGroup>();
+
+            grupo.alpha = 0.4f;
+        }
+
+        MostrarMensaje(
+            "Has elegido descartar la carta de " +
+            NombrePosicion(indice) + "."
+        );
+    }
+
 
     private IEnumerator RevelarPistaConRetraso()
     {
