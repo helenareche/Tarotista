@@ -90,6 +90,13 @@ public class TableroUI : MonoBehaviour
 
         mazo.Descartar(carta);
     }
+    public CartaVisual RobarCartaExtra()
+    {
+        if (mazo == null)
+            return null;
+
+        return mazo.RobarCartaExtra();
+    }
 
     public void DevolverCartaAMano(CartaArrastrable carta)
     {

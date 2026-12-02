@@ -10,6 +10,9 @@ public static class HabilidadesJugador
     public const string Comodin = "Comodín";
     public const string PerspectivaInvertida = "Perspectiva invertida";
     public const int CostePerspectivaInvertida = 1;
+    public const string ElMundo = "El Mundo";
+    public const string TrucoDeManos = "Truco de manos";
+    public const string Iluminacion = "Iluminación";
 
     public const int ManoNormal = 5;
     public const int ManoConOjoLunar = 4;

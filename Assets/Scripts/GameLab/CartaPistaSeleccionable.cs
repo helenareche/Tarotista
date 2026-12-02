@@ -18,6 +18,12 @@ public class CartaPistaSeleccionable : MonoBehaviour, IPointerClickHandler
         if (repartoBoss == null)
             return;
 
+        if (CombateManager.Instancia != null &&
+            CombateManager.Instancia.IntentarAplicarTrucoDeManos(indice))
+        {
+            return;
+        }
+
         BossData boss = GameManager.Instance != null
             ? GameManager.Instance.bossActual
             : null;

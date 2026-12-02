@@ -13,6 +13,7 @@ public class CartaVisual : MonoBehaviour
     public Carta Carta { get; private set; }
     public Carta CartaOriginal { get; private set; }
     public bool BocaArriba { get; private set; }
+    public bool SoloValor { get; private set; }
 
     private void Awake()
     {
@@ -29,6 +30,7 @@ public class CartaVisual : MonoBehaviour
         Carta = carta;
         CartaOriginal = carta;
         BocaArriba = bocaArriba;
+        SoloValor = false;
         Actualizar();
     }
 
@@ -44,13 +46,26 @@ public class CartaVisual : MonoBehaviour
         Actualizar();
     }
 
-    public void MostrarCara()    { BocaArriba = true;  Actualizar(); }
-    public void MostrarReverso() { BocaArriba = false; Actualizar(); }
-    public void Voltear()        { BocaArriba = !BocaArriba; Actualizar(); }
-
+    public void MostrarCara()      { BocaArriba = true;  SoloValor = false; Actualizar(); }
+    public void MostrarReverso()   { BocaArriba = false; SoloValor = false; Actualizar(); }
+    public void MostrarSoloValor() { BocaArriba = false; SoloValor = true;  Actualizar(); }
+    public void Voltear()          { BocaArriba = !BocaArriba; SoloValor = false; Actualizar(); }
     private void Actualizar()
     {
         if (Carta == null) return;
+        if (SoloValor)
+        {
+            Sprite reverso = banco != null ? banco.reverso : null;
+            fondo.sprite = reverso;
+            fondo.color = reverso != null ? new Color(0.75f, 0.75f, 0.75f) : Color.gray;
+
+            if (texto != null)
+            {
+                texto.text = Carta.NombreValor + "\n?";
+                texto.gameObject.SetActive(true);
+            }
+            return;
+        }
 
         if (banco == null)
             Debug.LogWarning("CartaVisual sin BancoSprites asignado en " + name);

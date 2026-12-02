@@ -73,10 +73,18 @@ public class Mazo : MonoBehaviour
 
     private bool Robar()
     {
+        return RobarCartaExtra() != null;
+    }
+
+    public CartaVisual RobarCartaExtra()
+    {
+        if (mano == null)
+            return null;
+
         if (cartas.Count == 0)
         {
             if (descartes.Count == 0)
-                return false;
+                return null;
 
             HashSet<Carta> destruidas = CartasDestruidas;
 
@@ -94,7 +102,7 @@ public class Mazo : MonoBehaviour
         }
 
         if (cartas.Count == 0)
-            return false;
+            return null;
 
         Carta carta = cartas[0];
         cartas.RemoveAt(0);
@@ -102,7 +110,7 @@ public class Mazo : MonoBehaviour
         CartaVisual visual = Instantiate(prefabCarta, mano);
         visual.Configurar(carta, true);
 
-        return true;
+        return visual;
     }
 
     public void Descartar(CartaVisual visual)

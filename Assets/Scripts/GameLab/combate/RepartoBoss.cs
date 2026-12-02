@@ -32,6 +32,13 @@ public class RepartoBoss : MonoBehaviour
 
     private readonly List<Carta> cartasBoss = new List<Carta>();
     private readonly List<CartaVisual> visualesBoss = new List<CartaVisual>();
+    private readonly List<Carta> mazoBoss = new List<Carta>();
+    private readonly List<Carta> descartesBoss = new List<Carta>();
+    private readonly List<Carta> manoBoss = new List<Carta>();
+    private bool mazoInicializado = false;
+
+public CartaVisual PrefabCarta => prefabCarta;
+public int CantidadCartasEnMano => manoBoss.Count;
 
     private int indicePrimeraPista = -1;
     private bool primeraPistaRevelada = false;
@@ -154,7 +161,20 @@ public class RepartoBoss : MonoBehaviour
 
             return;
         }
+        // La regla de El Mago muestra el valor de sus tres cartas, pero oculta su afinidad.
+        if (bossActual != null &&
+            bossActual.regla == ReglaBoss.OcultaAfinidad)
+        {
+            MostrarSoloValorTodas();
 
+            MostrarMensaje(
+                bossActual.nombre +
+                " revela el valor de sus tres cartas.\n" +
+                "Sus afinidades permanecen ocultas."
+            );
+
+            return;
+        }
         pistaCoroutine = StartCoroutine(RevelarPistaConRetraso());
     }
 
@@ -240,35 +260,172 @@ public class RepartoBoss : MonoBehaviour
         pistaCoroutine = null;
     }
 
-    private bool GenerarTresCartas()
+    private void InicializarMazoSiHaceFalta()
+{
+    if (mazoInicializado)
+        return;
+
+    mazoBoss.Clear();
+    descartesBoss.Clear();
+    manoBoss.Clear();
+
+    HashSet<Carta> destruidas = CartasDestruidas;
+
+    foreach (Palo palo in Enum.GetValues(typeof(Palo)))
     {
-        List<Carta> mazoTemporal = new List<Carta>();
-        HashSet<Carta> destruidas = CartasDestruidas;
-
-        foreach (Palo palo in Enum.GetValues(typeof(Palo)))
+        for (int valor = 1; valor <= 14; valor++)
         {
-            for (int valor = 1; valor <= 14; valor++)
-            {
-                Carta carta = new Carta(palo, valor);
+            Carta carta = new Carta(palo, valor);
 
-                if (destruidas == null || !destruidas.Contains(carta))
-                    mazoTemporal.Add(carta);
-            }
+            if (destruidas == null || !destruidas.Contains(carta))
+                mazoBoss.Add(carta);
         }
-
-        if (mazoTemporal.Count < 3)
-            return false;
-
-        for (int i = 0; i < 3; i++)
-        {
-            int indice = UnityEngine.Random.Range(0, mazoTemporal.Count);
-
-            cartasBoss.Add(mazoTemporal[indice]);
-            mazoTemporal.RemoveAt(indice);
-        }
-
-        return true;
     }
+
+    Barajar(mazoBoss);
+    mazoInicializado = true;
+}
+
+private void Barajar(List<Carta> lista)
+{
+    for (int i = lista.Count - 1; i > 0; i--)
+    {
+        int j = UnityEngine.Random.Range(0, i + 1);
+        Carta temp = lista[i];
+        lista[i] = lista[j];
+        lista[j] = temp;
+    }
+}
+
+private Carta RobarCartaDelMazo()
+{
+    HashSet<Carta> destruidas = CartasDestruidas;
+
+    while (true)
+    {
+        if (mazoBoss.Count == 0)
+        {
+            if (descartesBoss.Count == 0)
+                return null;
+
+            foreach (Carta c in descartesBoss)
+            {
+                if (destruidas == null || !destruidas.Contains(c))
+                    mazoBoss.Add(c);
+            }
+
+            descartesBoss.Clear();
+
+            if (mazoBoss.Count == 0)
+                return null;
+
+            Barajar(mazoBoss);
+        }
+
+        int ultimo = mazoBoss.Count - 1;
+        Carta robada = mazoBoss[ultimo];
+        mazoBoss.RemoveAt(ultimo);
+
+        if (destruidas != null && destruidas.Contains(robada))
+            continue;
+
+        return robada;
+    }
+}
+
+private bool GenerarTresCartas()
+{
+    InicializarMazoSiHaceFalta();
+
+    HashSet<Carta> destruidas = CartasDestruidas;
+    if (destruidas != null)
+        manoBoss.RemoveAll(c => destruidas.Contains(c));
+
+    // El boss roba hasta tener 5 cartas en mano (conserva las sobrantes de la ronda anterior).
+    while (manoBoss.Count < 5)
+    {
+        Carta robada = RobarCartaDelMazo();
+        if (robada == null)
+            break;
+
+        manoBoss.Add(robada);
+    }
+
+    if (manoBoss.Count < 3)
+        return false;
+
+    BossData bossActual = GameManager.Instance != null
+        ? GameManager.Instance.bossActual
+        : null;
+
+    bool evitarRepetirAfinidad =
+        bossActual != null &&
+        bossActual.regla == ReglaBoss.AfinidadesDistintas;
+
+    HashSet<Palo> palosUsados = new HashSet<Palo>();
+
+    for (int i = 0; i < 3; i++)
+    {
+        Carta elegida;
+
+        if (evitarRepetirAfinidad)
+        {
+            List<Carta> candidatas = manoBoss.FindAll(
+                c => !palosUsados.Contains(c.Palo)
+            );
+
+            if (candidatas.Count > 0)
+            {
+                elegida = candidatas[UnityEngine.Random.Range(0, candidatas.Count)];
+                manoBoss.Remove(elegida);
+            }
+            else
+            {
+                int indice = UnityEngine.Random.Range(0, manoBoss.Count);
+                elegida = manoBoss[indice];
+                manoBoss.RemoveAt(indice);
+            }
+
+            palosUsados.Add(elegida.Palo);
+        }
+        else
+        {
+            int indice = UnityEngine.Random.Range(0, manoBoss.Count);
+            elegida = manoBoss[indice];
+            manoBoss.RemoveAt(indice);
+        }
+
+        cartasBoss.Add(elegida);
+    }
+
+    // El Sol ordena sus 3 cartas de menor a mayor (Pasado -> Presente -> Futuro).
+    if (bossActual != null && bossActual.regla == ReglaBoss.LuzReveladora)
+        cartasBoss.Sort((a, b) => a.Valor.CompareTo(b.Valor));
+
+    return true;
+}
+
+public Carta[] ObtenerManoBoss()
+{
+    return manoBoss.ToArray();
+}
+
+public Carta DescartarCartaDeMano(int indiceMano)
+{
+    if (indiceMano < 0 || indiceMano >= manoBoss.Count)
+        return null;
+
+    Carta descartada = manoBoss[indiceMano];
+    manoBoss.RemoveAt(indiceMano);
+    descartesBoss.Add(descartada);
+
+    MostrarMensaje(
+        "¡Iluminación!\nHas descartado " + descartada +
+        " a la pila de descartes del boss."
+    );
+
+    return descartada;
+}
 
     private void CrearVisualesBocaAbajo()
     {
@@ -452,6 +609,33 @@ public class RepartoBoss : MonoBehaviour
                 visual.MostrarCara();
         }
     }
+    public void MostrarSoloValorTodas()
+    {
+        foreach (CartaVisual visual in visualesBoss)
+        {
+            if (visual != null)
+                visual.MostrarSoloValor();
+        }
+    }
+
+    public Carta IntercambiarCarta(int indice, Carta nuevaCarta)
+    {
+        if (nuevaCarta == null ||
+            indice < 0 ||
+            indice >= cartasBoss.Count ||
+            indice >= visualesBoss.Count)
+            return null;
+
+        Carta cartaAnterior = cartasBoss[indice];
+        cartasBoss[indice] = nuevaCarta;
+
+        CartaVisual visual = visualesBoss[indice];
+
+        if (visual != null)
+            visual.Configurar(nuevaCarta, true);
+
+        return cartaAnterior;
+    }
 
     public void DestruirCarta(int indice)
     {
@@ -498,6 +682,16 @@ public class RepartoBoss : MonoBehaviour
         }
 
         visualesBoss.Clear();
+        HashSet<Carta> destruidas = CartasDestruidas;
+
+        foreach (Carta carta in cartasBoss)
+        {
+            if (carta != null && (destruidas == null || !destruidas.Contains(carta)))
+                descartesBoss.Add(carta);
+        }
+
+visualesBoss.Clear();
+cartasBoss.Clear();
         cartasBoss.Clear();
 
         indicePrimeraPista = -1;

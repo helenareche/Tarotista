@@ -4,9 +4,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 public class CombateManager : MonoBehaviour
 {
+    public static CombateManager Instancia { get; private set; }
     [Header("Referencias")]
     [SerializeField] private TableroUI tablero;
     [SerializeField] private RepartoBoss repartoBoss;
@@ -23,6 +25,16 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private Button botonComodin;
     [Header("Habilidad Perspectiva invertida")]
     [SerializeField] private Button botonPerspectivaInvertida;
+    [Header("Habilidad El Mundo")]
+    [SerializeField] private Button botonElMundo;
+
+    [Header("Habilidad Truco de manos")]
+    [SerializeField] private Button botonTrucoDeManos;
+    [Header("Habilidad Iluminación")]
+    [SerializeField] private Button botonIluminacion;
+    [SerializeField] private GameObject panelIluminacion;
+    [SerializeField] private Button botonCartaIluminacion1;
+    [SerializeField] private Button botonCartaIluminacion2;
 
     [SerializeField] private GameObject panelComodin;
     [SerializeField] private Button botonLlama;
@@ -88,6 +100,8 @@ public class CombateManager : MonoBehaviour
     };
 
     private bool derrumbeActivado;
+    private bool iluminacionUsada;
+    private readonly List<CartaVisual> visualesIluminacion = new List<CartaVisual>();
     private bool resolviendo;
     private bool combateTerminado;
     private bool comodinUsado;
@@ -95,6 +109,10 @@ public class CombateManager : MonoBehaviour
     private bool perspectivaInvertidaUsada;
     private CartaVisual cartaPerspectivaInvertida;
     private CartaVisual cartaModificadaComodin;
+    private bool elMundoUsado;
+    private bool trucoDeManosUsado;
+    private bool esperandoCartaBossTruco;
+    private CartaVisual cartaJugadorTruco;
     private bool esFinal;
     private bool aceptarVictoria;
 
@@ -106,6 +124,11 @@ public class CombateManager : MonoBehaviour
 
     private Vector2 posicionOriginalMarcadorJugador;
     private Vector2 posicionOriginalMarcadorBoss;
+
+    private void Awake()
+    {
+        Instancia = this;
+    }
 
     private void Start()
     {
@@ -194,7 +217,46 @@ public class CombateManager : MonoBehaviour
             );
         }
 
+        bool tieneElMundo = HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.ElMundo
+        );
 
+        if (botonElMundo != null)
+        {
+            botonElMundo.gameObject.SetActive(tieneElMundo);
+            botonElMundo.onClick.AddListener(ActivarElMundo);
+        }
+
+        bool tieneTrucoDeManos = HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.TrucoDeManos
+        );
+
+        if (botonTrucoDeManos != null)
+        {
+            botonTrucoDeManos.gameObject.SetActive(tieneTrucoDeManos);
+            botonTrucoDeManos.onClick.AddListener(ActivarOCancelarTrucoDeManos);
+        }
+        bool tieneIluminacion = HabilidadesJugador.Tiene(
+    HabilidadesJugador.Actuales(),
+    HabilidadesJugador.Iluminacion
+);
+
+if (botonIluminacion != null)
+{
+    botonIluminacion.gameObject.SetActive(tieneIluminacion);
+    botonIluminacion.onClick.AddListener(AbrirPanelIluminacion);
+}
+
+if (panelIluminacion != null)
+    panelIluminacion.SetActive(false);
+
+if (botonCartaIluminacion1 != null)
+    botonCartaIluminacion1.onClick.AddListener(() => ElegirDescarteIluminacion(0));
+
+if (botonCartaIluminacion2 != null)
+    botonCartaIluminacion2.onClick.AddListener(() => ElegirDescarteIluminacion(1));
         // Configuración de Comodín.
         bool tieneComodin = HabilidadesJugador.Tiene(
             HabilidadesJugador.Actuales(),
@@ -237,6 +299,8 @@ public class CombateManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instancia == this)
+            Instancia = null;
         if (vidaJugador != null)
             vidaJugador.AlMorir -= AlDerrotaJugador;
 
@@ -252,10 +316,19 @@ public class CombateManager : MonoBehaviour
 
     private void Update()
     {
-        if (!resolviendo && !combateTerminado)
+       if (!resolviendo && !combateTerminado)
         {
-            bool panelAbierto = panelComodin != null &&
-                            panelComodin.activeSelf;
+            // Si el jugador arrastró la carta fuera de la mano mientras elegía objetivo, cancelamos el modo.
+            if (esperandoCartaBossTruco &&
+                (cartaJugadorTruco == null ||
+                 cartaJugadorTruco.transform.parent != tablero.Mano))
+            {
+                CancelarTrucoDeManos();
+            }
+
+            bool panelAbierto =
+    (panelComodin != null && panelComodin.activeSelf) ||
+    (panelIluminacion != null && panelIluminacion.activeSelf);
 
             bool faltaEleccionEnamorados =
                 reglaBoss == ReglaBoss.EleccionEnamorados &&
@@ -264,6 +337,7 @@ public class CombateManager : MonoBehaviour
             botonJugar.interactable =
                  tablero.TodasColocadas() &&
                  !panelAbierto &&
+                 !esperandoCartaBossTruco &&
                  !faltaEleccionEnamorados;
 
             if (botonComodin != null && botonComodin.gameObject.activeSelf)
@@ -271,26 +345,161 @@ public class CombateManager : MonoBehaviour
                 botonComodin.interactable =
                     !comodinUsado &&
                     !panelAbierto &&
+                    !esperandoCartaBossTruco &&
                     !tablero.HayCartasColocadas() &&
                     tablero.CartaSeleccionada != null;
             }
 
             if (botonPerspectivaInvertida != null &&
-    botonPerspectivaInvertida.gameObject.activeSelf)
+                botonPerspectivaInvertida.gameObject.activeSelf)
             {
                 CartaVisual seleccionada = tablero.CartaSeleccionada;
 
                 botonPerspectivaInvertida.interactable =
                     !perspectivaInvertidaUsada &&
                     !panelAbierto &&
+                    !esperandoCartaBossTruco &&
                     seleccionada != null &&
                     seleccionada.transform.parent == tablero.Mano &&
                     vidaJugador.Actual >
                         HabilidadesJugador.CostePerspectivaInvertida;
             }
+
+            if (botonElMundo != null && botonElMundo.gameObject.activeSelf)
+            {
+                botonElMundo.interactable =
+                    !elMundoUsado &&
+                    !panelAbierto &&
+                    !esperandoCartaBossTruco &&
+                    tablero.TodasColocadas();
+            }
+
+            if (botonTrucoDeManos != null &&
+                botonTrucoDeManos.gameObject.activeSelf)
+            {
+                CartaVisual seleccionada = tablero.CartaSeleccionada;
+
+                botonTrucoDeManos.interactable =
+                    esperandoCartaBossTruco ||
+                    (!trucoDeManosUsado &&
+                     !panelAbierto &&
+                     seleccionada != null &&
+                     seleccionada.transform.parent == tablero.Mano);
+            }
+            if (botonIluminacion != null && botonIluminacion.gameObject.activeSelf)
+            {
+            botonIluminacion.interactable =
+            !iluminacionUsada &&
+            !panelAbierto &&
+            !esperandoCartaBossTruco &&
+            repartoBoss != null &&
+            repartoBoss.CantidadCartasEnMano > 0;
+            }   
         }
     }
 
+
+    private void AbrirPanelIluminacion()
+{
+    if (iluminacionUsada || resolviendo || combateTerminado)
+        return;
+
+    if (repartoBoss == null || panelIluminacion == null)
+        return;
+
+    Carta[] manoBoss = repartoBoss.ObtenerManoBoss();
+    if (manoBoss.Length == 0)
+        return;
+
+    LimpiarVisualesIluminacion();
+
+    Button[] botones = { botonCartaIluminacion1, botonCartaIluminacion2 };
+
+    for (int i = 0; i < botones.Length; i++)
+    {
+        if (botones[i] == null)
+            continue;
+
+        bool hayCarta = i < manoBoss.Length;
+        botones[i].gameObject.SetActive(hayCarta);
+
+        if (hayCarta && repartoBoss.PrefabCarta != null)
+        {
+            CartaVisual visual = Instantiate(
+                repartoBoss.PrefabCarta,
+                botones[i].transform
+            );
+
+            RectTransform rect = visual.GetComponent<RectTransform>();
+            if (rect != null)
+            {
+                rect.anchorMin = new Vector2(0.5f, 0.5f);
+                rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.localRotation = Quaternion.identity;
+                rect.localScale = Vector3.one;
+            }
+
+            visual.Configurar(manoBoss[i], true);
+
+            CartaArrastrable arrastrable = visual.GetComponent<CartaArrastrable>();
+            if (arrastrable != null)
+            {
+                arrastrable.PuedeArrastrarse = false;
+                arrastrable.enabled = false;
+            }
+
+            CartaSeleccionable seleccionable = visual.GetComponent<CartaSeleccionable>();
+            if (seleccionable != null)
+                seleccionable.enabled = false;
+
+            CanvasGroup grupo = visual.GetComponent<CanvasGroup>();
+            if (grupo == null)
+                grupo = visual.gameObject.AddComponent<CanvasGroup>();
+
+            grupo.blocksRaycasts = false;
+            grupo.interactable = false;
+
+            visualesIluminacion.Add(visual);
+        }
+    }
+
+    panelIluminacion.SetActive(true);
+
+    if (textoResultado != null)
+        textoResultado.text = "Iluminación: pulsa una de las 2 cartas del boss para descartarla.";
+}
+
+private void ElegirDescarteIluminacion(int indiceMano)
+{
+    if (iluminacionUsada || resolviendo || combateTerminado)
+        return;
+
+    Carta descartada = repartoBoss.DescartarCartaDeMano(indiceMano);
+    if (descartada == null)
+        return;
+
+    iluminacionUsada = true;
+    LimpiarVisualesIluminacion();
+
+    if (panelIluminacion != null)
+        panelIluminacion.SetActive(false);
+
+    if (textoResultado != null)
+        textoResultado.text = "Iluminación: has descartado " + descartada + " de la mano del boss.";
+}
+
+private void LimpiarVisualesIluminacion()
+{
+    foreach (CartaVisual visual in visualesIluminacion)
+    {
+        if (visual != null)
+            Destroy(visual.gameObject);
+    }
+
+    visualesIluminacion.Clear();
+}
     public void AlPulsarJugar()
     {
         if (resolviendo || combateTerminado || !tablero.TodasColocadas())
@@ -351,6 +560,128 @@ public class CombateManager : MonoBehaviour
         );
     }
 
+    private void ActivarElMundo()
+    {
+        if (resolviendo || combateTerminado || elMundoUsado)
+            return;
+
+        if (!HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.ElMundo))
+            return;
+
+        if (!tablero.TodasColocadas())
+            return;
+
+        CartaVisual extra = tablero.RobarCartaExtra();
+
+        if (extra == null)
+            return;
+
+        elMundoUsado = true;
+
+        if (textoResultado != null)
+        {
+            textoResultado.text =
+                "El Mundo: has robado " + extra.Carta +
+                ". Arrástrala sobre un hueco si quieres sustituirla.";
+        }
+    }
+
+    private void ActivarOCancelarTrucoDeManos()
+    {
+        if (resolviendo || combateTerminado)
+            return;
+
+        if (esperandoCartaBossTruco)
+        {
+            CancelarTrucoDeManos();
+            return;
+        }
+
+        if (trucoDeManosUsado)
+            return;
+
+        if (!HabilidadesJugador.Tiene(
+            HabilidadesJugador.Actuales(),
+            HabilidadesJugador.TrucoDeManos))
+            return;
+
+        CartaVisual seleccionada = tablero.CartaSeleccionada;
+
+        if (seleccionada == null ||
+            seleccionada.transform.parent != tablero.Mano)
+            return;
+
+        cartaJugadorTruco = seleccionada;
+        esperandoCartaBossTruco = true;
+
+        if (textoResultado != null)
+        {
+            textoResultado.text =
+                "Truco de manos: pulsa una carta del boss para intercambiarla por " +
+                seleccionada.Carta + ".";
+        }
+    }
+
+    private void CancelarTrucoDeManos()
+    {
+        esperandoCartaBossTruco = false;
+        cartaJugadorTruco = null;
+
+        if (textoResultado != null)
+            textoResultado.text = "";
+    }
+
+    public bool IntentarAplicarTrucoDeManos(int indiceBoss)
+    {
+        if (!esperandoCartaBossTruco || resolviendo || combateTerminado)
+            return false;
+
+        if (cartaJugadorTruco == null ||
+            cartaJugadorTruco.transform.parent != tablero.Mano)
+        {
+            CancelarTrucoDeManos();
+            return false;
+        }
+
+        if (reglaBoss == ReglaBoss.EleccionEnamorados &&
+            repartoBoss.CartaDescartadaEnamorados == indiceBoss)
+        {
+            if (textoResultado != null)
+                textoResultado.text = "Esa carta del boss ya está descartada. Elige otra.";
+
+            return true;
+        }
+
+        Carta cartaDelJugador = cartaJugadorTruco.Carta;
+        Carta cartaDelBoss = repartoBoss.IntercambiarCarta(indiceBoss, cartaDelJugador);
+
+        if (cartaDelBoss == null)
+        {
+            CancelarTrucoDeManos();
+            return true;
+        }
+
+        if (cartaModificadaComodin == cartaJugadorTruco)
+            cartaModificadaComodin = null;
+
+        cartaJugadorTruco.Configurar(cartaDelBoss, true);
+        tablero.Deseleccionar();
+
+        trucoDeManosUsado = true;
+        esperandoCartaBossTruco = false;
+        cartaJugadorTruco = null;
+
+        if (textoResultado != null)
+        {
+            textoResultado.text =
+                "Truco de manos: obtienes " + cartaDelBoss +
+                " y entregas " + cartaDelJugador + ".";
+        }
+
+        return true;
+    }
 
 
     private void AbrirPanelComodin()
@@ -630,6 +961,10 @@ public class CombateManager : MonoBehaviour
         repartoBoss.PrepararRonda();
         perspectivaInvertidaUsada = false;
         cartaPerspectivaInvertida = null;
+        elMundoUsado = false;
+        trucoDeManosUsado = false;
+        esperandoCartaBossTruco = false;
+        cartaJugadorTruco = null;
 
         if (textoResultado != null)
             textoResultado.text = "";

@@ -11,7 +11,9 @@ public enum ReglaBoss
     InvierteCiclo,
     DestruyeGanadoras,
     LuzReveladora,
-    EleccionEnamorados
+    EleccionEnamorados,
+    AfinidadesDistintas,
+    OcultaAfinidad
 }
 
 [CreateAssetMenu(fileName = "NuevoBoss", menuName = "Tarotista/Boss")]
