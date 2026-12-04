@@ -20,8 +20,20 @@ MonoBehaviour:
     rid: 1055120096182140928
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
-  m_OverrideGlobalSceneList: 0
-  m_Scenes: []
+  m_OverrideGlobalSceneList: 1
+  m_Scenes:
+  - m_enabled: 1
+    m_path: Assets/Scenes/Juego/01_Menu.unity
+    m_guid: e87d8bac44d4d9c40ad9121a28bb1f22
+  - m_enabled: 1
+    m_path: Assets/Scenes/Juego/02_Tablero.unity
+    m_guid: a4b9cfb451877cf44904dfc28fd2a5cf
+  - m_enabled: 1
+    m_path: Assets/Scenes/Juego/03_Combate.unity
+    m_guid: 696bf7469cc46d64ca01f190e4849dfa
+  - m_enabled: 1
+    m_path: Assets/Scenes/Juego/04_Resultado.unity
+    m_guid: 25829b87f5eda554ca1082ec63eb3556
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
