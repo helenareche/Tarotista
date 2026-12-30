@@ -26,6 +26,9 @@ MonoBehaviour:
     m_path: Assets/Scenes/Juego/01_Menu.unity
     m_guid: e87d8bac44d4d9c40ad9121a28bb1f22
   - m_enabled: 1
+    m_path: Assets/Scenes/Juego/02_Animacion.unity
+    m_guid: f5a38e2514f42ad47b3abddd6d1bc712
+  - m_enabled: 1
     m_path: Assets/Scenes/Juego/02_Tablero.unity
     m_guid: a4b9cfb451877cf44904dfc28fd2a5cf
   - m_enabled: 1

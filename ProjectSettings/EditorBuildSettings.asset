@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Juego/01_Menu.unity
     guid: e87d8bac44d4d9c40ad9121a28bb1f22
   - enabled: 1
+    path: Assets/Scenes/Juego/02_Animacion.unity
+    guid: f5a38e2514f42ad47b3abddd6d1bc712
+  - enabled: 1
     path: Assets/Scenes/Juego/02_Tablero.unity
     guid: a4b9cfb451877cf44904dfc28fd2a5cf
   - enabled: 1

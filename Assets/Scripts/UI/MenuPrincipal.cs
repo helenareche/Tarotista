@@ -8,7 +8,8 @@ public class MenuPrincipal : MonoBehaviour
     public void Jugar()
     {
         GameManager.Instance.NuevaPartida();
-        SceneManager.LoadScene("02_Tablero");
+        Debug.Log("BOTÓN JUGAR PULSADO");
+        SceneManager.LoadScene("02_Animacion");
     }
 
     public void AbrirTutorial()  { panelTutorial.SetActive(true); }
