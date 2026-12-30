@@ -19,3 +19,4 @@ MonoBehaviour:
   regla: 8
   habilidadOtorgada: 
   imagen: {fileID: -7196725548359361432, guid: 52419bf47e7ddbd44abcb35d77284653, type: 3}
+  imagenCarta: {fileID: -7196725548359361432, guid: 52419bf47e7ddbd44abcb35d77284653, type: 3}

@@ -18,4 +18,5 @@ MonoBehaviour:
   esFinal: 0
   regla: 1
   habilidadOtorgada: Pacto
-  imagen: {fileID: -2372134650492760301, guid: a6f3f80fa3a0c5a4196a702d48edb7e2, type: 3}
+  imagen: {fileID: 4785704485002402804, guid: 4d1f1335d8857564fa90473eef24c466, type: 3}
+  imagenCarta: {fileID: -2372134650492760301, guid: a6f3f80fa3a0c5a4196a702d48edb7e2, type: 3}

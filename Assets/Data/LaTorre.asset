@@ -18,4 +18,5 @@ MonoBehaviour:
   esFinal: 0
   regla: 6
   habilidadOtorgada: Derrumbe
-  imagen: {fileID: -7351323583200874583, guid: 48270ece18dca0740a0fbc961d5ecf67, type: 3}
+  imagen: {fileID: 3732473213422827910, guid: 5df3480dbc04da647a465bb8d0579ee5, type: 3}
+  imagenCarta: {fileID: -7351323583200874583, guid: 48270ece18dca0740a0fbc961d5ecf67, type: 3}

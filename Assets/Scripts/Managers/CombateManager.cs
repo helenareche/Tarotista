@@ -14,6 +14,7 @@ public class CombateManager : MonoBehaviour
     [SerializeField] private RepartoBoss repartoBoss;
     [SerializeField] private Vida vidaJugador;
     [SerializeField] private Vida vidaBoss;
+    [SerializeField] private CambiarBoss personaje;
 
     [Header("UI del combate")]
     [SerializeField] private Button botonJugar;
@@ -140,6 +141,9 @@ public class CombateManager : MonoBehaviour
         if (gm.bossActual != null)
         {
             reglaBoss = gm.bossActual.regla;
+
+            if (personaje != null)
+                personaje.Mostrar(gm.bossActual.imagen);
 
             if (textoNombreBoss != null)
                 textoNombreBoss.text = gm.bossActual.nombre;

@@ -34,4 +34,6 @@ public class BossData : ScriptableObject
     public string habilidadOtorgada;
 
     public Sprite imagen;
+
+    public Sprite imagenCarta;
 }

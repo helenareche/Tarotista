@@ -85,7 +85,7 @@ public class CartaDestinoUI : MonoBehaviour
         if (fondo == null)
             return;
 
-        if (boss.imagen == null)
+        if (boss.imagenCarta == null)
         {
             Debug.LogWarning(
                 "El boss " + boss.nombre +
@@ -96,7 +96,7 @@ public class CartaDestinoUI : MonoBehaviour
             return;
         }
 
-        fondo.sprite = boss.imagen;
+        fondo.sprite = boss.imagenCarta;
         fondo.color = Color.white;
         fondo.preserveAspect = true;
     }

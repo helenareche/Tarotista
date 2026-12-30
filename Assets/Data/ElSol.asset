@@ -18,4 +18,5 @@ MonoBehaviour:
   esFinal: 0
   regla: 7
   habilidadOtorgada: "Iluminaci\xF3n"
-  imagen: {fileID: 7576792068155046083, guid: 85f28c2f9aabdf04e9ce7cd8aa26b7ac, type: 3}
+  imagen: {fileID: 1238989089420444725, guid: b4cb359cfa96f99449f63a38aae3f9de, type: 3}
+  imagenCarta: {fileID: 7576792068155046083, guid: 85f28c2f9aabdf04e9ce7cd8aa26b7ac, type: 3}
