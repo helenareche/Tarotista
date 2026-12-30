@@ -4092,7 +4092,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MirarAlrededor
   limiteHorizontal: 0
-  limiteVertical: 15
+  limiteVertical: 13
   suavidad: 5
 --- !u!1 &1029771720
 GameObject:
